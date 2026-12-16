@@ -1,0 +1,39 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# local secrets
+.env
+.env.*
+
+# two-source calibration output: published as a workflow artifact, never committed
+calibration/two-source.json
+
+# audit history written by `mdsc check --save` (per-user data, not source)
+.mdsc/
+
+# ad-hoc dashboards generated with `--html <name>.html` at the repo root
+/*.html
+
+# Internal planning & progress tracking
+.internal/
+
+
+# Windows system files
+desktop.ini
+Desktop.ini
+*.tmp
+temp_*.txt
+
+
+# Session continuation (local only)
+SESSION-CONTINUATION.md
+
+# Generated API docs (typedoc)
+docs/api/
+
+# Freebuff desktop data (local DB) — never publish
+.freebuff/

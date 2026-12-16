@@ -1,0 +1,82 @@
+name: Market Data Sanity Checker
+description: "Fail CI on bad market data: stale prices, unadjusted splits, gaps and outliers in OHLCV CSV or JSON, scored 0-100"
+author: pacocartones
+branding:
+  icon: activity
+  color: green
+
+inputs:
+  file:
+    description: Path to the .csv or .json file to check
+    required: true
+  fail-on:
+    description: "Fail the step on findings at or above this severity: critical | warning | info. Critical findings always fail (mdsc's default); to report without failing the job, set continue-on-error on the step."
+    required: false
+    default: critical
+  min-score:
+    description: Fail the step when the sanity_score is below this value (0-100). Empty disables it.
+    required: false
+    default: ""
+  symbol:
+    description: Symbol for a file that has none, such as a CSV (optional; a JSON dataset's own symbol wins)
+    required: false
+    default: ""
+  source:
+    description: Data source name recorded as provenance (optional; a JSON dataset's own source wins)
+    required: false
+    default: ""
+  currency:
+    description: "Trading currency of the file, ISO 4217 three uppercase letters (e.g. USD, GBX for pence), for a file that has none, such as a CSV (optional; a JSON dataset's own currency wins, and the step's log says so when they differ). Needs a package version that has --currency (the one released with this input, or later) when the version input pins an older one."
+    required: false
+    default: ""
+  html:
+    description: Also write the self-contained HTML dashboard to this path (optional)
+    required: false
+    default: ""
+  version:
+    description: Version of the market-data-sanity-checker npm package to run (major, major.minor or exact). Default is the exact version released with this ref of the action.
+    required: false
+    default: ""
+  setup-node:
+    description: Install Node.js 22 with actions/setup-node. Set to false if the job already provides Node >= 22.12.
+    required: false
+    default: "true"
+
+outputs:
+  score:
+    description: The sanity_score (0-100)
+    value: ${{ steps.check.outputs.score }}
+  critical:
+    description: Number of critical findings
+    value: ${{ steps.check.outputs.critical }}
+  warning:
+    description: Number of warning findings
+    value: ${{ steps.check.outputs.warning }}
+  info:
+    description: Number of info findings
+    value: ${{ steps.check.outputs.info }}
+  report:
+    description: Path of the JSON report
+    value: ${{ steps.check.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      if: inputs.setup-node == 'true'
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: "22"
+    - name: Check market data
+      id: check
+      shell: bash
+      env:
+        MDSC_FILE: ${{ inputs.file }}
+        MDSC_FAIL_ON: ${{ inputs.fail-on }}
+        MDSC_MIN_SCORE: ${{ inputs.min-score }}
+        MDSC_SYMBOL: ${{ inputs.symbol }}
+        MDSC_SOURCE: ${{ inputs.source }}
+        MDSC_CURRENCY: ${{ inputs.currency }}
+        MDSC_HTML: ${{ inputs.html }}
+        MDSC_VERSION: ${{ inputs.version }}
+      run: bash "$GITHUB_ACTION_PATH/action/run.sh"
